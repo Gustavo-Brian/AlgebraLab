@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AlgebraLab — Trilhas de Matemática</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#07091D;--surface:#0C1130;--card:#141837;
+  --border:#1E2558;--border2:#2D3573;
+  --text:#E8EAFF;--soft:#9DA3C4;--muted:#5B6289;
+  --success:#34D399;--danger:#F87171;--warn:#FCD34D;
+  --sw:288px;--mh:56px;
+  --tc:#6366F1;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;
+  font-size:15px;line-height:1.65;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(99,102,241,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(99,102,241,.025) 1px,transparent 1px);
+  background-size:44px 44px;pointer-events:none;z-index:0}
+
+/* ─── LAYOUT ─────────────────────────────── */
+.app{display:flex;min-height:100vh;position:relative}
+
+/* ─── SIDEBAR ─────────────────────────────── */
+.sidebar{width:var(--sw);min-height:100vh;background:var(--surface);
+  border-right:1px solid var(--border);display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;z-index:100;
+  transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.sidebar-logo{padding:22px 18px 18px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px}
+.logo-icon{width:40px;height:40px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,#6366F1,#A855F7);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:700;color:#fff;
+  box-shadow:0 0 24px rgba(99,102,241,.35)}
+.logo-name{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;
+  letter-spacing:-.3px}
+.logo-sub{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.trail-nav{flex:1;padding:10px 0;overflow-y:auto}
+.trail-nav::-webkit-scrollbar{width:3px}
+.trail-nav::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.trail-item{display:flex;align-items:center;gap:11px;padding:9px 14px;
+  margin:2px 8px;border-radius:8px;cursor:pointer;
+  transition:all .18s;border:1px solid transparent;position:relative}
+.trail-item:hover{background:var(--card);border-color:var(--border)}
+.trail-item.active{background:var(--card);border-color:var(--border2)}
+.trail-item.active::before{content:'';position:absolute;left:-8px;top:50%;
+  transform:translateY(-50%);width:3px;height:58%;border-radius:0 2px 2px 0;
+  background:var(--tc)}
+.trail-num{width:30px;height:30px;border-radius:7px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;
+  transition:all .18s}
+.trail-info{flex:1;min-width:0}
+.trail-name{font-size:12.5px;font-weight:500;color:var(--soft);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .18s}
+.trail-item.active .trail-name,.trail-item:hover .trail-name{color:var(--text)}
+.trail-check{width:17px;height:17px;border-radius:50%;border:1.5px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;font-size:9px;transition:all .2s}
+.trail-check.done{background:var(--tc);border-color:var(--tc);color:#fff}
+.sidebar-footer{padding:14px 16px 18px;border-top:1px solid var(--border)}
+.progress-label{font-size:10px;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.6px;margin-bottom:7px}
+.prog-outer{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.prog-inner{height:100%;border-radius:2px;
+  background:linear-gradient(90deg,#6366F1,#22C55E);transition:width .5s ease}
+.prog-text{font-size:11.5px;color:var(--soft);margin-top:6px}
+
+/* ─── MAIN ────────────────────────────────── */
+.main{flex:1;margin-left:var(--sw);min-height:100vh;
+  display:flex;flex-direction:column;position:relative;z-index:1}
+.mobile-header{display:none;align-items:center;justify-content:space-between;
+  padding:0 16px;height:var(--mh);background:var(--surface);
+  border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.menu-btn{width:36px;height:36px;background:var(--card);border:1px solid var(--border);
+  border-radius:8px;cursor:pointer;color:var(--text);
+  display:flex;align-items:center;justify-content:center;font-size:18px;transition:background .18s}
+.menu-btn:hover{background:var(--border)}
+.mobile-title{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700}
+#trail-area{flex:1}
+
+/* ─── TRAIL HEADER ───────────────────────── */
+.trail-header{padding:44px 48px 32px;position:relative;overflow:hidden;
+  border-bottom:1px solid var(--border)}
+.trail-header::before{content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,
+    color-mix(in srgb,var(--tc) 10%,transparent) 0%,transparent 65%)}
+.wm{position:absolute;right:48px;top:50%;transform:translateY(-50%);
+  font-family:'JetBrains Mono',monospace;
+  font-size:clamp(26px,4.5vw,52px);font-weight:700;color:var(--tc);
+  opacity:.06;pointer-events:none;white-space:nowrap;user-select:none}
+.trail-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;
+  border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.6px;margin-bottom:10px;color:var(--tc);
+  background:color-mix(in srgb,var(--tc) 12%,transparent);
+  border:1px solid color-mix(in srgb,var(--tc) 25%,transparent)}
+.trail-title{font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(20px,3vw,28px);font-weight:700;
+  color:var(--text);line-height:1.2;margin-bottom:7px;position:relative}
+.trail-desc{color:var(--soft);font-size:13.5px;max-width:580px;position:relative}
+
+/* ─── TABS ────────────────────────────────── */
+.trail-tabs{display:flex;border-bottom:1px solid var(--border);
+  background:var(--surface);position:sticky;top:0;z-index:40}
+.tab-btn{padding:13px 22px;background:none;border:none;
+  border-bottom:2px solid transparent;color:var(--muted);
+  font-family:'Inter',sans-serif;font-size:13.5px;font-weight:500;
+  cursor:pointer;display:flex;align-items:center;gap:7px;
+  transition:all .18s;position:relative;bottom:-1px}
+.tab-btn:hover{color:var(--soft)}
+.tab-btn.active{color:var(--tc);border-bottom-color:var(--tc)}
+
+/* ─── CONTENT AREA ───────────────────────── */
+.content-area{max-width:800px;padding:36px 48px 64px}
+.teoria-section{margin-bottom:32px}
+.eyebrow{font-size:10.5px;font-weight:700;text-transform:uppercase;
+  letter-spacing:1px;color:var(--tc);margin-bottom:7px}
+.s-title{font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:600;
+  color:var(--text);margin-bottom:11px}
+.s-text{color:var(--soft);line-height:1.75}
+.s-text p{margin-bottom:11px}
+.s-text strong{color:var(--text)}
+.s-text em{color:var(--tc)}
+
+.fbox{background:var(--card);border:1px solid var(--border2);
+  border-left:3px solid var(--tc);border-radius:0 8px 8px 0;
+  padding:18px 22px;margin:18px 0;font-family:'JetBrains Mono',monospace;font-size:15px}
+.fbox .katex-display{margin:0}
+
+.step-list{list-style:none;counter-reset:steps;margin:18px 0}
+.step-list li{counter-increment:steps;display:flex;gap:13px;
+  margin-bottom:13px;align-items:flex-start}
+.step-list li::before{content:counter(steps);width:23px;height:23px;border-radius:50%;
+  background:color-mix(in srgb,var(--tc) 18%,transparent);
+  border:1px solid color-mix(in srgb,var(--tc) 35%,transparent);
+  color:var(--tc);font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.step-list li span{color:var(--soft);line-height:1.6}
+.step-list li span strong{color:var(--text)}
+
+.ex-box{background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:18px 22px;margin:18px 0}
+.ex-label{font-size:10px;font-weight:800;text-transform:uppercase;
+  letter-spacing:.9px;color:var(--tc);margin-bottom:11px}
+.ex-steps{display:flex;flex-direction:column;gap:7px}
+.ex-step{display:flex;align-items:center;gap:9px;
+  font-family:'JetBrains Mono',monospace;font-size:13.5px;color:var(--soft)}
+.arr{color:var(--tc);font-size:15px}
+.note{color:var(--muted);margin-left:6px;font-size:11px;font-family:'Inter',sans-serif}
+.ok{color:var(--success);margin-left:6px;font-size:11px;font-family:'Inter',sans-serif}
+
+.tip-box{background:color-mix(in srgb,var(--warn) 7%,transparent);
+  border:1px solid color-mix(in srgb,var(--warn) 18%,transparent);
+  border-radius:8px;padding:13px 16px;display:flex;gap:11px;margin:18px 0}
+.tip-icon{font-size:17px;flex-shrink:0;margin-top:1px}
+.tip-text{color:var(--soft);font-size:13.5px;line-height:1.6}
+.tip-text strong{color:var(--text)}
+
+.math-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+.math-table th{background:var(--card);color:var(--text);font-weight:600;
+  padding:9px 13px;text-align:left;border:1px solid var(--border)}
+.math-table td{padding:9px 13px;border:1px solid var(--border);color:var(--soft)}
+.math-table tr:nth-child(even) td{background:color-mix(in srgb,var(--card) 50%,transparent)}
+
+.divider{height:1px;background:var(--border);margin:32px 0}
+
+/* ─── QUIZ ────────────────────────────────── */
+.quiz-area{max-width:800px;padding:36px 48px 64px}
+.quiz-hdr{margin-bottom:26px}
+.quiz-title{font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:700;
+  margin-bottom:5px}
+.quiz-sub{color:var(--soft);font-size:13.5px}
+.q-card{background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:22px;margin-bottom:18px}
+.q-num{font-size:10px;font-weight:800;text-transform:uppercase;
+  letter-spacing:.8px;color:var(--tc);margin-bottom:9px}
+.q-text{font-size:14.5px;color:var(--text);font-weight:500;
+  margin-bottom:16px;line-height:1.6}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt-btn{display:flex;align-items:center;gap:11px;padding:11px 15px;
+  background:var(--surface);border:1.5px solid var(--border);border-radius:8px;
+  cursor:pointer;transition:all .15s;text-align:left;width:100%}
+.opt-btn:hover:not(:disabled){
+  border-color:var(--tc);
+  background:color-mix(in srgb,var(--tc) 6%,var(--surface))}
+.opt-btn.correct{border-color:var(--success);
+  background:color-mix(in srgb,var(--success) 8%,var(--surface))}
+.opt-btn.wrong{border-color:var(--danger);
+  background:color-mix(in srgb,var(--danger) 8%,var(--surface))}
+.opt-btn:disabled{cursor:default}
+.opt-letter{width:27px;height:27px;border-radius:6px;background:var(--border);
+  color:var(--muted);font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  font-family:'JetBrains Mono',monospace;transition:all .15s}
+.opt-btn.correct .opt-letter{background:var(--success);color:#021B12}
+.opt-btn.wrong .opt-letter{background:var(--danger);color:#1F0000}
+.opt-text{color:var(--soft);font-size:13.5px;line-height:1.45}
+.fb{display:none;margin-top:11px;padding:9px 13px;border-radius:6px;
+  font-size:13px;line-height:1.5}
+.fb.show{display:block}
+.fb.correct{background:color-mix(in srgb,var(--success) 10%,transparent);
+  color:var(--success);border:1px solid color-mix(in srgb,var(--success) 20%,transparent)}
+.fb.wrong{background:color-mix(in srgb,var(--danger) 10%,transparent);
+  color:var(--danger);border:1px solid color-mix(in srgb,var(--danger) 20%,transparent)}
+.score-card{background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:28px;text-align:center;margin-top:6px}
+.score-emoji{font-size:34px;margin-bottom:10px}
+.score-num{font-family:'Space Grotesk',sans-serif;font-size:40px;font-weight:700;
+  color:var(--tc);line-height:1;margin-bottom:5px}
+.score-lbl{color:var(--soft);font-size:13.5px;margin-bottom:18px}
+.retry-btn{padding:9px 22px;background:var(--tc);border:none;border-radius:8px;
+  color:#fff;font-family:'Inter',sans-serif;font-size:13.5px;font-weight:600;
+  cursor:pointer;transition:opacity .18s}
+.retry-btn:hover{opacity:.82}
+
+/* ─── OVERLAY ─────────────────────────────── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.58);
+  z-index:90;backdrop-filter:blur(2px)}
+.overlay.show{display:block}
+
+/* ─── RESPONSIVE ──────────────────────────── */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .mobile-header{display:flex}
+  .trail-tabs{top:var(--mh)}
+  .trail-header{padding:26px 18px 22px}
+  .wm{right:14px;font-size:26px}
+  .content-area,.quiz-area{padding:22px 18px 48px}
+  .math-table{font-size:12px}
+  .math-table th,.math-table td{padding:7px 9px}
+}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">∑</div>
+      <div>
+        <div class="logo-name">AlgebraLab</div>
+        <div class="logo-sub">Trilhas de Matemática</div>
+      </div>
+    </div>
+    <nav class="trail-nav" id="trail-nav"></nav>
+    <div class="sidebar-footer">
+      <div class="progress-label">Progresso geral</div>
+      <div class="prog-outer"><div class="prog-inner" id="prog-bar" style="width:0%"></div></div>
+      <div class="prog-text" id="prog-text">0 de 8 trilhas concluídas</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="mobile-header">
+      <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+      <span class="mobile-title">AlgebraLab</span>
+      <div style="width:36px"></div>
+    </div>
+    <div id="trail-area"></div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script>
+// ══════════════════════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════════════════════
+const COLORS=['#6366F1','#8B5CF6','#A855F7','#EC4899',
+              '#EF4444','#F97316','#EAB308','#22C55E'];
+
+const TRAILS=[
+// ───────────────────────────────────────────────────────────
+// TRILHA 1
+{id:1,title:"Equações do 1º Grau",
+ subtitle:"Resolução algébrica e problemas contextualizados",
+ symbol:"ax + b = 0",
+ desc:"Modele e resolva equações com uma incógnita, da teoria a problemas do cotidiano.",
+ teoria:`
+<div class="teoria-section">
+  <div class="eyebrow">Conceito fundamental</div>
+  <h2 class="s-title">O que é uma equação do 1º grau?</h2>
+  <p class="s-text">Uma <strong>equação do 1° grau</strong> com uma incógnita é uma igualdade da forma:</p>
+  <div class="fbox">\\[ ax + b = 0, \\quad a \\neq 0 \\]</div>
+  <p class="s-text">onde <strong>x</strong> é a incógnita e <strong>a</strong>, <strong>b</strong> são reais. O grau máximo de x é 1.</p>
+  <table class="math-table">
+    <thead><tr><th>Condição</th><th>Classificação</th><th>Soluções</th></tr></thead>
+    <tbody>
+      <tr><td>\\(a \\neq 0\\)</td><td>Determinada</td><td>Uma única solução</td></tr>
+      <tr><td>\\(a=0,\\; b=0\\)</td><td>Indeterminada</td><td>Infinitas soluções</td></tr>
+      <tr><td>\\(a=0,\\; b\\neq 0\\)</td><td>Impossível</td><td>Nenhuma solução</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="divider"></div>
+<div class="teoria-section">
+  <div class="eyebrow">Método de resolução</div>
+  <h2 class="s-title">Passo a passo</h2>
+  <ol class="step-list">
+    <li><span>Elimine parênteses usando a propriedade distributiva.</span></li>
+    <li><span>Agrupe os termos com <strong>x</strong> num membro e os números no outro (transposição).</span></li>
+    <li><span>Aplique operações inversas para isolar x.</span></li>
+    <li><span>Verifique a solução substituindo na equação original.</span></li>
+  </ol>
+  <div class="ex-box">
+    <div class="ex-label">✦ Exemplo simples</div>
+    <p style="color:var(--soft);margin-bottom:11px">Resolva: \\(3x + 9 = 0\\)</p>
+    <div class="ex-steps">
+      <div class="ex-step"><span>\\(3x + 9 = 0\\)</span></div>
+      <div class="ex-step"><span class="arr">→</span><span>\\(3x = -9\\)</span><span class="note">(transposição)</span></div>
+      <div class="ex-step"><span class="arr">→</span><span>\\(x = -3\\)</span><span class="ok">✓</span></div>
+    </div>
+  </div>
+  <div class="ex-box">
+    <div class="ex-label">✦ Exemplo com parênteses</div>
+    <p style="color:var(--soft);margin-bottom:11px">Resolva: \\(2(x - 3) = x + 5\\)</p>
+    <div class="ex-steps">
+      <div class="ex-step"><span>\\(2x - 6 = x + 5\\)</span><span class="note">(distributiva)</span></div>
+      <div class="ex-step"><span class="arr">→</span><span>\\(2x - x = 5 + 6\\)</span></div>
+      <div class="ex-step"><span class="arr">→</span><span>\\(x = 11\\)</span><span class="ok">✓</span></div>
+    </div>
+  </div>
+</div>
+<div class="divider"></div>
+<div class="teoria-section">
+  <div class="eyebrow">Aplicação</div>
+  <h2 class="s-title">Problemas contextualizados</h2>
+  <ol class="step-list">
+    <li><span>Identifique a incógnita e defina uma variável (ex: <em>x</em>).</span></li>
+    <li><span>Escreva a equação com base nas relações do problema.</span></li>
+    <li><span>Resolva e interprete o resultado no contexto.</span></li>
+  </ol>
+  <div class="ex-box">
+    <div class="ex-label">✦ Problema</div>
+    <p style="color:var(--soft);margin-bottom:11px">Joana tem o dobro da idade de Lucas. A soma das idades é 36. Qual a idade de Lucas?</p>
+    <div class="ex-steps">
+      <div class="ex-step"><span>Seja \\(x\\) a idade de Lucas → Joana tem \\(2x\\)</span></div>
+      <div class="ex-step"><span class="arr">→</span><span>\\(x + 2x = 36 \\Rightarrow 3x = 36\\)</span></div>
+      <div class="ex-step"><span class="arr">→</span><span>\\(x = 12\\)</span><span class="ok">Lucas tem 12 anos ✓</span></div>
+    </div>
+  </div>
+  <div class="tip-box">
+    <span class="tip-icon">💡</span>
+    <p class="tip-text"><strong>Transposição:</strong> ao mudar um termo de membro, a operação é invertida — adição vira subtração, multiplicação vira divisão, e vice-versa.</p>
+  </div>
+</div>`,
+ quiz:[
+  {q:"Qual é a solução de 2x + 6 = 0?",
+   opts:["x = 3","x = −3","x = 6","x = −6"],ans:1,
+   exp:"2x = −6 → x = −6 ÷ 2 = −3 ✓"},
+  {q:"Resolva: 3(x − 2) = 4x + 1",
+   opts:["x = 1","x = −7","x = 7","x = −1"],ans:1,
+   exp:"3x − 6 = 4x + 1 → −x = 7 → x = −7 ✓"},
+  {q:"Joana tem o dobro da idade de Lucas. A soma das idades é 36. Qual a idade de Lucas?",
+   opts:["18","24","12","9"],ans:2,
+   exp:"x + 2x = 36 → 3x = 36 → x = 12 anos ✓"},
+  {q:"Uma equação ax + b = 0 com a = 0 e b ≠ 0 é classificada como:",
+   opts:["Determinada","Indeterminada","Impossível","Quadrática"],ans:2,
+   exp:"Com a = 0 e b ≠ 0, obtemos b = 0, que é uma contradição. Logo, é impossível (sem solução) ✓"}
+]},
+
+// ───────────────────────────────────────────────────────────
+// TRILHA 2
+{id:2,title:"Sistemas Lineares",
+ subtitle:"Métodos de resolução e classificação",
+ symbol:"{ ax + by = c",
+ desc:"Resolva sistemas com duas incógnitas pelos métodos da substituição, adição e representação gráfica.",
+ teoria:`
+<div class="teoria-section">
+  <div class="eyebrow">Conceito fundamental</div>
+  <h2 class="s-title">O que é um sistema linear?</h2>
+  <p class="s-text">Um <strong>sistema de equações lineares</strong> com duas incógnitas reúne equações que devem ser satisfeitas simultaneamente:</p>
+  <div class="fbox">\\[ \\begin{cases} a_1 x + b_1 y = c_1 \\\\ a_2 x + b_2 y = c_2 \\end{cases} \\]</div>
+  <table class="math-table">
+    <thead><tr><th>Tipo</th><th>Sigla</th><th>Retas</th><th>Soluções</th></tr></thead>
+    <tbody>
+      <tr><td>Possível e Determinado</td><td><strong>SPD</strong></td><td>Secantes</td><td>Uma única</td></tr>
+      <tr><td>Possível e Indeterminado</td><td><strong>SPI</strong></td><td>Coincidentes</td><td>Infinitas</td></tr>
+      <tr><td>Impossível</td><td><strong>SI</strong></td><td>Paralelas</td><td>Nenhuma</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="divider"></div>
+<div class="teoria-section">
+  <div class="eyebrow">Método 1</div>
+  <h2 class="s-title">Substituição</h2>
+  <ol class="step-list">
+    <li><span>Isole uma incógnita em uma das equações.</span></li>
+    <li><span>Substitua na outra equação e resolva.</span></li>
+    <li><span>Encontre a segunda incógnita substituindo o valor obtido.</span></li>
+  </ol>
+  <div class="ex-box">
+    <div class="ex-label">✦ Exemplo</div>
+    <p style="color:var(--soft);margin-bottom:11px">\\(\\begin{cases} y = x - 1 \\\\ 2x + y = 7 \\end{cases}\\)</p>
+    <div class="ex-steps">
+      <div class="ex-step"><span>\\(2x + (x-1) = 7\\)</span><span class="note">(substitui y)</span></div>
+      <div class="ex-step"><span class="arr">→</span><span>\\(3x = 8 \\Rightarrow x = \\dfrac{8}{3}\\)</span></div>
+      <div class="ex-step"><span class="arr">→</span><span>\\(y = \\dfrac{8}{3} - 1 = \\dfrac{5}{3}\\)</span><span class="ok">✓</span></div>
+    </div>
+  </div>
+</div>
+<div class="divider"></div>
+<div class="teoria-section">
+  <div class="eyebrow">Método 2</div>
+  <h2 class="s-title">Adição (Eliminação)</h2>
+  <p class="s-text">Multiplique uma ou ambas as equações por constantes de modo que, ao somá-las, uma das incógnitas seja eliminada.</p>
+  <div class="ex-box">
+    <div class="ex-label">✦ Exemplo</div>
+    <p style="color:var(--soft);margin-bottom:11px">\\(\\begin{cases} x + y = 5 \\\\ x - y = 1 \\end{cases}\\)</p>
+    <div class="ex-steps">
+      <div class="ex-step"><span>Somando: \\(2x = 6 \\Rightarrow x = 3\\)</span></div>
+      <div class="ex-step"><span class="arr">→</span><span>\\(3 + y = 5 \\Rightarrow y = 2\\)</span><span class="ok">✓</span></div>
+    </div>
+  </div>
+  <div class="tip-box">
+    <span class="tip-icon">💡</span>
+    <p class="tip-text"><strong>SI:</strong> ao somar, você obtém <em>0 = k</em> (k ≠ 0). <strong>SPI:</strong> você obtém <em>0 = 0</em>. Esses resultados indicam, respectivamente, impossibilidade e infinitas soluções.</p>
+  </div>
+</div>`,
+ quiz:[
+  {q:"Resolva: x + y = 5 e x − y = 1. Qual o valor de x?",
+   opts:["x = 2","x = 3","x = 4","x = 1"],ans:1,
+   exp:"Somando as equações: 2x = 6 → x = 3 ✓"},
+  {q:"Um sistema é classificado como Impossível (SI) quando as retas são:",
+   opts:["Secantes","Coincidentes","Paralelas distintas","Perpendiculares"],ans:2,
+   exp:"Retas paralelas não se intersectam → sem solução → SI ✓"},
+  {q:"Resolva por substituição: 2x + y = 7 e y = x − 1. Qual o valor de x?",
+   opts:["x = 3","x = 8/3","x = 2","x = 4"],ans:1,
+   exp:"2x + (x−1) = 7 → 3x = 8 → x = 8/3 ✓"},
+  {q:"Ao somar as equações de um sistema e obter 0 = 0, o sistema é:",
+   opts:["SPD","SPI","SI","Indefinido"],ans:1,
+   exp:"0 = 0 é sempre verdadeiro: as equações são equivalentes (mesma reta). Infinitas soluções → SPI ✓"}
+]},
+
+// ───────────────────────────────────────────────────────────
+// TRILHA 3
+{id:3,title:"Inequações do 1º Grau",
+ subtitle:"Desigualdades e conjuntos solução em intervalos",
+ symbol:"ax + b > 0",
+ desc:"Resolva desigualdades lineares e represente soluções como intervalos na reta real.",
+ teoria:`
+<div class="teoria-section">
+  <div class="eyebrow">Conceito fundamental</div>
+  <h2 class="s-title">O que é uma inequação do 1º grau?</h2>
+  <p class="s-text">Uma <strong>inequação do 1° grau</strong> é uma desigualdade da forma:</p>
+  <div class="fbox">\\[ ax + b > 0 \\quad \\text{ou} \\quad ax + b < 0 \\quad \\text{ou} \\quad ax + b \\geq 0 \\quad \\text{ou} \\quad ax + b \\leq 0 \\]</div>
+  <p class="s-text">A solução é um <strong>conjunto infinito de valores</strong>, representado como intervalo na reta real.</p>
+</div>
+<div class="divider"></div>
+<div class="teoria-section">
+  <div class="eyebrow">Regra fundamental</div>
+  <h2 class="s-title">Cuidado ao multiplicar por negativo</h2>
+  <div class="fbox">
+    <p style="color:var(--soft);margin-bottom:8px;font-family:Inter">Ao multiplicar ou dividir ambos os membros por um número <span style="color:var(--danger)">negativo</span>, o sentido da desigualdade é <span style="color:var(--danger)">invertido</span>:</p>
+    \\[ -2x > 6 \\;\\Longrightarrow\\; x < -3 \\]
+  </div>
+  <div class="ex-box">
+    <div class="ex-label">✦ Resolução passo a passo</div>
+    <p style="color:var(--soft);margin-bottom:11px">Resolva: \\(-2x + 4 \\geq 0\\)</p>
+    <div class="ex-steps">
+      <div class="ex-step"><span>\\(-2x \\geq -4\\)</span></div>
+      <div class="ex-step"><span class="arr">→</span><span>\\(x \\leq 2\\)</span><span class="note">(÷ por −2: inverte ≥ para ≤)</span></div>
+      <div class="ex-step"><span class="arr">→</span><span>\\(S = (-\\infty,\\; 2]\\)</span><span class="ok">✓</span></div>
+    </div>
+  </div>
+</div>
+<div class="divider"></div>
+<div class="teoria-section">
+  <div class="eyebrow">Representação</div>
+  <h2 class="s-title">Notação de intervalos</h2>
+  <table class="math-table">
+    <thead><tr><th>Inequação</th><th>Intervalo</th><th>Extremo</th></tr></thead>
+    <tbody>
+      <tr><td>\\(x > a\\)</td><td>\\((a,+\\infty)\\)</td><td>Aberto em a (excluído)</td></tr>
+      <tr><td>\\(x \\geq a\\)</td><td>\\([a,+\\infty)\\)</td><td>Fechado em a (incluído)</td></tr>
+      <tr><td>\\(x < a\\)</td><td>\\((-\\infty,a)\\)</td><td>Aberto em a (excluído)</td></tr>
+      <tr><td>\\(x \\leq a\\)</td><td>\\((-\\infty,a]\\)</td><td>Fechado em a (incluído)</td></tr>
+    </tbody>
+  </table>
+  <div class="tip-box">
+    <span class="tip-icon">⚠️</span>
+    <p class="tip-text"><strong>Colchete</strong> [ ] → extremo <strong>incluído</strong> (≤ ou ≥). <strong>Parêntese</strong> ( ) → extremo <strong>excluído</strong> (< ou >).</p>
+  </div>
+</div>`,
+ quiz:[
+  {q:"Resolva: 3x − 9 > 0. A solução é:",
+   opts:["x < 3","x > 3","x < −3","x > −3"],ans:1,
+   exp:"3x > 9 → dividindo por 3 (positivo, sinal mantido): x > 3 ✓"},
+  {q:"Ao multiplicar os dois membros de uma inequação por número NEGATIVO, o que acontece?",
+   opts:["Nada muda","O sinal é invertido","A solução é zerada","Soma-se 1 a ambos os lados"],ans:1,
+   exp:"Regra fundamental: multiplicar ou dividir por negativo inverte o sentido da desigualdade ✓"},
+  {q:"Qual é o conjunto solução de −2x + 4 ≥ 0?",
+   opts:["x ≥ 2","x ≤ 2","x ≥ −2","x ≤ −2"],ans:1,
+   exp:"−2x ≥ −4 → ao ÷ por −2 (negativo): x ≤ 2 ✓"},
+  {q:"O intervalo [−1, 4) corresponde à inequação:",
+   opts:["−1 < x < 4","−1 ≤ x < 4","−1 < x ≤ 4","−1 ≤ x ≤ 4"],ans:1,
+   exp:"Colchete em −1 → incluído (≤); parêntese em 4 → excluído (<): logo −1 ≤ x < 4 ✓"}
+]},
+
+// ───────────────────────────────────────────────────────────
+// TRILHA 4
+{id:4,title:"Plano Cartesiano e Função Afim",
+ subtitle:"Representação gráfica e taxa de variação",
+ symbol:"f(x) = ax + b",
+ desc:"Domine o plano cartesiano e a função afim — ferramenta essencial para modelar situações com variação linear.",
+ teoria:`
+<div class="teoria-section">
+  <div class="eyebrow">Geometria analítica</div>
+  <h2 class="s-title">O plano cartesiano</h2>
+  <p class="s-text">O <strong>plano cartesiano</strong> é formado por dois eixos perpendiculares: eixo horizontal <strong>x</strong> (abscissas) e eixo vertical <strong>y</strong> (ordenadas). Intersectam-se na <strong>origem O(0, 0)</strong>.</p>
+  <table class="math-table">
+    <thead><tr><th>Quadrante</th><th>Sinal de x</th><th>Sinal de y</th></tr></thead>
+    <tbody>
+      <tr><td>1° (I)</td><td>+ (positivo)</td><td>+ (positivo)</td></tr>
+      <tr><td>2° (II)</td><td>− (negativo)</td><td>+ (positivo)</td></tr>
+      <tr><td>3° (III)</td><td>− (negativo)</td><td>− (negativo)</td></tr>
+      <tr><td>4° (IV)</td><td>+ (positivo)</td><td>− (negativo)</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="divider"></div>
+<div class="teoria-section">
+  <div class="eyebrow">Função afim</div>
+  <h2 class="s-title">Definição e coeficientes</h2>
+  <div class="fbox">\\[ f(x) = ax + b, \\quad a \\neq 0 \\]</div>
+  <table class="math-table">
+    <thead><tr><th>Parâmetro</th><th>Nome</th><th>Significado</th></tr></thead>
+    <tbody>
+      <tr><td>\\(a\\)</td><td>Coef. angular</td><td>Inclinação da reta; taxa de variação</td></tr>
+      <tr><td>\\(b\\)</td><td>Coef. linear</td><td>Ponto onde a reta corta o eixo y</td></tr>
+    </tbody>
+  </table>
+  <div class="ex-box">
+    <div class="ex-label">✦ Crescimento e Decrescimento</div>
+    <div class="ex-steps">
+      <div class="ex-step"><span style="color:var(--success)">●</span><span>\\(a > 0\\): função <strong>crescente</strong> — reta sobe da esquerda para a direita.</span></div>
+      <div class="ex-step"><span style="color:var(--danger)">●</span><span>\\(a < 0\\): função <strong>decrescente</strong> — reta desce da esquerda para a direita.</span></div>
+    </div>
+  </div>
+</div>
+<div class="divider"></div>
+<div class="teoria-section">
+  <div class="eyebrow">Gráfico</div>
+  <h2 class="s-title">Como traçar a reta</h2>
+  <ol class="step-list">
+    <li><span>Calcule dois pontos quaisquer (ex: \\(x = 0\\) e \\(x = 1\\)).</span></li>
+    <li><span>Marque os pontos no plano cartesiano.</span></li>
+    <li><span>Trace a reta que passa por esses dois pontos.</span></li>
+  </ol>
+  <div class="ex-box">
+    <div class="ex-label">✦ Exemplo — f(x) = 2x − 4</div>
+    <div class="ex-steps">
+      <div class="ex-step"><span>\\(x = 0 \\Rightarrow f(0) = -4\\) → ponto \\((0,\\,-4)\\)</span></div>
+      <div class="ex-step"><span>\\(x = 2 \\Rightarrow f(2) = 0\\) → ponto \\((2,\\,0)\\)</span></div>
+      <div class="ex-step"><span class="arr">→</span><span>Reta crescente (\\(a=2>0\\)), corta y em \\(-4\\)</span><span class="ok">✓</span></div>
+    </div>
+  </div>
+  <div class="tip-box">
+    <span class="tip-icon">💡</span>
+    <p class="tip-text"><strong>Zero da função:</strong> ponto onde a reta cruza o eixo x. Faça \\(f(x)=0\\): \\(ax+b=0 \\Rightarrow x = -b/a\\).</p>
+  </div>
+</div>`,
+ quiz:[
+  {q:"Na função f(x) = 2x − 4, qual o valor de f(3)?",
+   opts:["6","2","10","−4"],ans:1,
+   exp:"f(3) = 2·3 − 4 = 6 − 4 = 2 ✓"},
+  {q:"O coeficiente angular de f(x) = −3x + 5 é:",
+   opts:["5","−3","3","−5"],ans:1,
+   exp:"Na forma f(x) = ax + b, o coeficiente angular é a = −3 ✓"},
+  {q:"Em qual quadrante está o ponto (−2, 3)?",
+   opts:["1°","2°","3°","4°"],ans:1,
+   exp:"x < 0 e y > 0 → 2° quadrante ✓"},
+  {q:"Uma função afim f(x) = ax + b é DECRESCENTE quando:",
+   opts:["a > 0","b > 0","a < 0","b < 0"],ans:2,
+   exp:"O coeficiente angular a determina o crescimento. a < 0 → reta descende → função decrescente ✓"}
+]},
+
+// ───────────────────────────────────────────────────────────
+// TRILHA 5
+{id:5,title:"Equações do 2º Grau",
+ subtitle:"Fórmula de Bhaskara e discriminante",
+ symbol:"ax² + bx + c = 0",
+ desc:"Resolva equações quadráticas com Bhaskara, fatoração e use as relações de Viète entre raízes e coeficientes.",
+ teoria:`
+<div class="teoria-section">
+  <div class="eyebrow">Conceito fundamental</div>
+  <h2 class="s-title">Equação do 2° grau</h2>
+  <div class="fbox">\\[ ax^2 + bx + c = 0, \\quad a \\neq 0 \\]</div>
+  <p class="s-text">Onde \\(a\\), \\(b\\) e \\(c\\) são coeficientes reais. <strong>Toda equação do 2° grau tem exatamente duas raízes</strong> (podendo ser reais iguais, reais distintas ou complexas).</p>
+  <table class="math-table">
+    <thead><tr><th>Caso</th><th>Denominação</th><th>Exemplo</th></tr></thead>
+    <tbody>
+      <tr><td>\\(b = 0\\)</td><td>Incompleta sem b</td><td>\\(ax^2 + c = 0\\)</td></tr>
+      <tr><td>\\(c = 0\\)</td><td>Incompleta sem c</td><td>\\(ax^2 + bx = 0\\)</td></tr>
+      <tr><td>\\(b \\neq 0,\\; c \\neq 0\\)</td><td>Completa</td><td>\\(ax^2 + bx + c = 0\\)</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="divider"></div>
+<div class="teoria-section">
+  <div class="eyebrow">Resolução</div>
+  <h2 class="s-title">Fórmula de Bhaskara</h2>
+  <div class="fbox">\\[ x = \\frac{-b \\pm \\sqrt{\\Delta}}{2a} \\qquad \\text{onde} \\qquad \\Delta = b^2 - 4ac \\]</div>
+  <table class="math-table">
+    <thead><tr><th>Valor de Δ</th><th>Raízes reais</th><th>Gráfico</th></tr></thead>
+    <tbody>
+      <tr><td>\\(\\Delta > 0\\)</td><td>Duas distintas: \\(x_1 \\neq x_2\\)</td><td>Cruza o eixo x em 2 pontos</td></tr>
+      <tr><td>\\(\\Delta = 0\\)</td><td>Uma dupla: \\(x_1 = x_2\\)</td><td>Tangente ao eixo x</td></tr>
+      <tr><td>\\(\\Delta < 0\\)</td><td>Nenhuma raiz real</td><td>Não toca o eixo x</td></tr>
+    </tbody>
+  </table>
+  <div class="ex-box">
+    <div class="ex-label">✦ Exemplo completo</div>
+    <p style="color:var(--soft);margin-bottom:11px">Resolva: \\(x^2 - 5x + 6 = 0\\)&nbsp;&nbsp;(a=1, b=−5, c=6)</p>
+    <div class="ex-steps">
+      <div class="ex-step"><span>\\(\\Delta = (-5)^2 - 4(1)(6) = 25 - 24 = 1\\)</span></div>
+      <div class="ex-step"><span class="arr">→</span><span>\\(x = \\dfrac{5 \\pm 1}{2}\\)</span></div>
+      <div class="ex-step"><span class="arr">→</span><span>\\(x_1 = 3 \\quad \\text{e} \\quad x_2 = 2\\)</span><span class="ok">✓</span></div>
+    </div>
+  </div>
+</div>
+<div class="divider"></div>
+<div class="teoria-section">
+  <div class="eyebrow">Relações de Viète</div>
+  <h2 class="s-title">Soma e produto das raízes</h2>
+  <div class="fbox">\\[ x_1 + x_2 = -\\frac{b}{a} \\qquad\\qquad x_1 \\cdot x_2 = \\frac{c}{a} \\]</div>
+  <div class="tip-box">
+    <span class="tip-icon">💡</span>
+    <p class="tip-text">Verificação rápida do exemplo anterior: soma = 3+2 = 5 = −(−5)/1 ✓ &nbsp;|&nbsp; produto = 3×2 = 6 = 6/1 ✓</p>
+  </div>
+</div>`,
+ quiz:[
+  {q:"Calcule o discriminante (Δ) de x² − 5x + 6 = 0:",
+   opts:["25","1","−1","5"],ans:1,
+   exp:"Δ = (−5)² − 4·1·6 = 25 − 24 = 1 ✓"},
+  {q:"Uma equação do 2° grau com Δ < 0 possui:",
+   opts:["Duas raízes reais distintas","Uma raiz real dupla","Nenhuma raiz real","Uma raiz racional"],ans:2,
+   exp:"Δ < 0 → √Δ não existe nos reais → sem raízes reais ✓"},
+  {q:"Resolva x² − 9 = 0:",
+   opts:["x = 3","x = ±3","x = 9","x = ±√3"],ans:1,
+   exp:"x² = 9 → x = ±√9 = ±3 ✓"},
+  {q:"Nas relações de Viète, o produto das raízes (x₁ · x₂) é:",
+   opts:["−b/a","b/a","c/a","−c/a"],ans:2,
+   exp:"Produto das raízes = c/a. Soma das raízes = −b/a ✓"}
+]},
+
+// ───────────────────────────────────────────────────────────
+// TRILHA 6
+{id:6,title:"Função Quadrática",
+ subtitle:"Parábola, vértice e inequações do 2º grau",
+ symbol:"f(x) = ax² + bx + c",
+ desc:"Estude a função quadrática, o gráfico em parábola, o vértice e como resolver inequações do 2º grau.",
+ teoria:`
+<div class="teoria-section">
+  <div class="eyebrow">Conceito fundamental</div>
+  <h2 class="s-title">Função quadrática</h2>
+  <div class="fbox">\\[ f(x) = ax^2 + bx + c, \\quad a \\neq 0 \\]</div>
+  <p class="s-text">Seu gráfico é uma <strong>parábola</strong>. O sinal de \\(a\\) determina a concavidade:</p>
+  <div class="ex-box">
+    <div class="ex-label">✦ Concavidade</div>
+    <div class="ex-steps">
+      <div class="ex-step"><span style="color:var(--success)">▲</span><span>\\(a > 0\\): concavidade voltada para <strong>cima</strong> — ponto de mínimo.</span></div>
+      <div class="ex-step"><span style="color:var(--danger)">▽</span><span>\\(a < 0\\): concavidade voltada para <strong>baixo</strong> — ponto de máximo.</span></div>
+    </div>
+  </div>
+</div>
+<div class="divider"></div>
+<div class="teoria-section">
+  <div class="eyebrow">Vértice da parábola</div>
+  <h2 class="s-title">Ponto de máximo ou mínimo</h2>
+  <div class="fbox">\\[ V = \\left( -\\frac{b}{2a},\\; -\\frac{\\Delta}{4a} \\right) \\quad \\text{onde} \\quad \\Delta = b^2 - 4ac \\]</div>
+  <div class="ex-box">
+    <div class="ex-label">✦ Exemplo — f(x) = x² − 4x + 3</div>
+    <div class="ex-steps">
+      <div class="ex-step"><span>\\(a=1,\\; b=-4,\\; c=3\\)</span></div>
+      <div class="ex-step"><span class="arr">→</span><span>\\(x_V = -\\dfrac{-4}{2\\cdot1} = 2\\)</span></div>
+      <div class="ex-step"><span class="arr">→</span><span>\\(y_V = f(2) = 4 - 8 + 3 = -1\\)</span></div>
+      <div class="ex-step"><span class="arr">→</span><span>\\(V = (2,\\;-1)\\)</span><span class="ok">mínimo (a > 0) ✓</span></div>
+    </div>
+  </div>
+</div>
+<div class="divider"></div>
+<div class="teoria-section">
+  <div class="eyebrow">Inequações do 2° grau</div>
+  <h2 class="s-title">Usando o sinal da parábola</h2>
+  <p class="s-text">Para resolver \\(ax^2 + bx + c > 0\\) (ou \\(< 0\\)), encontre as raízes \\(x_1 \\leq x_2\\) e use o comportamento da parábola:</p>
+  <table class="math-table">
+    <thead><tr><th>a > 0 (concavidade ↑)</th><th>Resultado</th></tr></thead>
+    <tbody>
+      <tr><td>\\(f(x) > 0\\)</td><td>\\(x < x_1\\) ou \\(x > x_2\\)</td></tr>
+      <tr><td>\\(f(x) < 0\\)</td><td>\\(x_1 < x < x_2\\) (entre as raízes)</td></tr>
+    </tbody>
+  </table>
+  <div class="ex-box">
+    <div class="ex-label">✦ Exemplo — x² − x − 2 < 0</div>
+    <div class="ex-steps">
+      <div class="ex-step"><span>Raízes: \\(x_1 = -1,\\; x_2 = 2\\)</span></div>
+      <div class="ex-step"><span>\\(a = 1 > 0\\) → parábola abre para cima</span></div>
+      <div class="ex-step"><span class="arr">→</span><span>\\(f(x) < 0\\) entre as raízes: \\(-1 < x < 2\\)</span><span class="ok">✓</span></div>
+    </div>
+  </div>
+  <div class="tip-box">
+    <span class="tip-icon">💡</span>
+    <p class="tip-text">Quando \\(a < 0\\), a regra é <strong>invertida</strong>: a parábola é negativa <em>fora</em> do intervalo entre as raízes e positiva <em>entre</em> elas.</p>
+  </div>
+</div>`,
+ quiz:[
+  {q:"A parábola de f(x) = −2x² + 3x − 1 abre para:",
+   opts:["Cima","Baixo","Direita","Esquerda"],ans:1,
+   exp:"a = −2 < 0 → concavidade voltada para baixo ✓"},
+  {q:"O vértice de f(x) = x² − 4x + 3 tem abscissa:",
+   opts:["x = −2","x = 2","x = 4","x = 3"],ans:1,
+   exp:"x_V = −b/(2a) = −(−4)/(2·1) = 4/2 = 2 ✓"},
+  {q:"Para f(x) = x² − x − 2, a solução de f(x) < 0 é:",
+   opts:["x < −1 ou x > 2","−1 < x < 2","x > 2","x < −1"],ans:1,
+   exp:"Raízes: x₁ = −1 e x₂ = 2. a > 0 → negativa entre as raízes: −1 < x < 2 ✓"},
+  {q:"Qual é o valor MÍNIMO de f(x) = x² − 6x + 10?",
+   opts:["10","1","−6","0"],ans:1,
+   exp:"x_V = 3; y_V = 9 − 18 + 10 = 1. Como a > 0, esse é o mínimo ✓"}
+]},
+
+// ───────────────────────────────────────────────────────────
+// TRILHA 7
+{id:7,title:"Equações Especiais",
+ subtitle:"Fracionárias, modulares e irracionais",
+ symbol:"|x| = k  √x = k",
+ desc:"Resolva equações com frações algébricas, valor absoluto e radicais, com atenção às restrições e verificação das soluções.",
+ teoria:`
+<div class="teoria-section">
+  <div class="eyebrow">Tipo 1</div>
+  <h2 class="s-title">Equações Fracionárias</h2>
+  <p class="s-text">São equações em que a incógnita aparece no denominador. Para resolver:</p>
+  <ol class="step-list">
+    <li><span>Identifique as <strong>restrições</strong>: valores de x que zeram o denominador (não podem ser solução).</span></li>
+    <li><span>Multiplique ambos os membros pelo <strong>MMC</strong> dos denominadores.</span></li>
+    <li><span>Resolva a equação inteira resultante.</span></li>
+    <li><span>Verifique se a solução não viola as restrições.</span></li>
+  </ol>
+  <div class="ex-box">
+    <div class="ex-label">✦ Exemplo</div>
+    <p style="color:var(--soft);margin-bottom:11px">Resolva: \\(\\dfrac{2}{x-1} = \\dfrac{3}{x+1}\\)</p>
+    <div class="ex-steps">
+      <div class="ex-step"><span>Restrições: \\(x \\neq 1\\) e \\(x \\neq -1\\)</span></div>
+      <div class="ex-step"><span>\\(2(x+1) = 3(x-1)\\)</span><span class="note">(produto cruzado)</span></div>
+      <div class="ex-step"><span class="arr">→</span><span>\\(2x + 2 = 3x - 3\\)</span></div>
+      <div class="ex-step"><span class="arr">→</span><span>\\(x = 5\\)</span><span class="ok">✓ (não viola restrições)</span></div>
+    </div>
+  </div>
+</div>
+<div class="divider"></div>
+<div class="teoria-section">
+  <div class="eyebrow">Tipo 2</div>
+  <h2 class="s-title">Equações Modulares</h2>
+  <p class="s-text">O <strong>módulo</strong> (valor absoluto) de x é a distância de x até a origem:</p>
+  <div class="fbox">\\[ |x| = \\begin{cases} x & \\text{se } x \\geq 0 \\\\ -x & \\text{se } x < 0 \\end{cases} \\]</div>
+  <p class="s-text">Para resolver \\(|f(x)| = k\\) com \\(k \\geq 0\\):</p>
+  <div class="fbox">\\[ |f(x)| = k \\;\\Longrightarrow\\; f(x) = k \\quad \\text{ou} \\quad f(x) = -k \\]</div>
+  <div class="ex-box">
+    <div class="ex-label">✦ Exemplo</div>
+    <p style="color:var(--soft);margin-bottom:11px">Resolva: \\(|x - 3| = 5\\)</p>
+    <div class="ex-steps">
+      <div class="ex-step"><span>\\(x - 3 = 5 \\Rightarrow x = 8\\)</span></div>
+      <div class="ex-step"><span>\\(x - 3 = -5 \\Rightarrow x = -2\\)</span></div>
+      <div class="ex-step"><span class="arr">→</span><span>\\(S = \\{-2,\\; 8\\}\\)</span><span class="ok">✓</span></div>
+    </div>
+  </div>
+</div>
+<div class="divider"></div>
+<div class="teoria-section">
+  <div class="eyebrow">Tipo 3</div>
+  <h2 class="s-title">Equações Irracionais</h2>
+  <p class="s-text">Contêm radicais com a incógnita. A estratégia é elevar ambos os membros à potência que elimina o radical — mas isso pode introduzir <strong>raízes estranhas</strong>!</p>
+  <ol class="step-list">
+    <li><span>Isole o radical em um dos membros.</span></li>
+    <li><span>Eleve ambos os lados à potência correspondente ao índice do radical.</span></li>
+    <li><span>Resolva a equação resultante.</span></li>
+    <li><span><strong>Verifique obrigatoriamente</strong> todas as soluções na equação original.</span></li>
+  </ol>
+  <div class="ex-box">
+    <div class="ex-label">✦ Exemplo</div>
+    <p style="color:var(--soft);margin-bottom:11px">Resolva: \\(\\sqrt{x + 4} = 3\\)</p>
+    <div class="ex-steps">
+      <div class="ex-step"><span>\\((\\sqrt{x+4})^2 = 3^2\\)</span></div>
+      <div class="ex-step"><span class="arr">→</span><span>\\(x + 4 = 9 \\Rightarrow x = 5\\)</span></div>
+      <div class="ex-step"><span>Verificação: \\(\\sqrt{5+4} = \\sqrt{9} = 3\\)</span><span class="ok">✓</span></div>
+    </div>
+  </div>
+  <div class="tip-box">
+    <span class="tip-icon">⚠️</span>
+    <p class="tip-text"><strong>Raízes estranhas:</strong> ao elevar ao quadrado, é possível que surjam valores que não satisfazem a equação original. A verificação é <em>obrigatória</em> neste tipo de equação.</p>
+  </div>
+</div>`,
+ quiz:[
+  {q:"Para resolver uma equação fracionária, é essencial:",
+   opts:["Ignorar os denominadores","Eliminar o denominador e verificar as restrições","Dividir pelos numeradores","Elevar ao quadrado"],ans:1,
+   exp:"Devemos achar o MMC, eliminar os denominadores e verificar que a solução não zera nenhum deles ✓"},
+  {q:"Resolva |x − 3| = 5:",
+   opts:["x = 8","x = −2","x = 8 ou x = −2","x = 2 ou x = −8"],ans:2,
+   exp:"|x−3| = 5 → x−3 = 5 (x=8) ou x−3 = −5 (x=−2) ✓"},
+  {q:"A equação √(x + 4) = 3 tem como solução:",
+   opts:["x = 5","x = 7","x = 1","x = −1"],ans:0,
+   exp:"(√(x+4))² = 9 → x+4 = 9 → x = 5. Verificação: √9 = 3 ✓"},
+  {q:"Por que devemos verificar as soluções de equações irracionais?",
+   opts:["Para simplificar os cálculos","Elevar ao quadrado pode gerar raízes estranhas","Por exigência do currículo","Para encontrar novas raízes"],ans:1,
+   exp:"Elevar ao quadrado pode introduzir soluções que não satisfazem a equação original. Verificação é obrigatória ✓"}
+]},
+
+// ───────────────────────────────────────────────────────────
+// TRILHA 8
+{id:8,title:"Exponenciais e Logaritmos",
+ subtitle:"Funções, propriedades e equações",
+ symbol:"aˣ = b ⟺ logₐb = x",
+ desc:"Explore as funções exponencial e logarítmica, suas propriedades e como resolver equações em contextos como finanças e ciências.",
+ teoria:`
+<div class="teoria-section">
+  <div class="eyebrow">Função exponencial</div>
+  <h2 class="s-title">f(x) = aˣ</h2>
+  <div class="fbox">\\[ f(x) = a^x, \\quad a > 0,\\; a \\neq 1 \\]</div>
+  <table class="math-table">
+    <thead><tr><th>Condição</th><th>Comportamento</th><th>Propriedade</th></tr></thead>
+    <tbody>
+      <tr><td>\\(a > 1\\)</td><td>Crescente</td><td>Quanto maior x, maior f(x)</td></tr>
+      <tr><td>\\(0 < a < 1\\)</td><td>Decrescente</td><td>Quanto maior x, menor f(x)</td></tr>
+      <tr><td>Qualquer a</td><td>\\(f(0) = 1\\)</td><td>Passa sempre pelo ponto (0, 1)</td></tr>
+    </tbody>
+  </table>
+  <div class="ex-box">
+    <div class="ex-label">✦ Equação Exponencial — Exemplo</div>
+    <p style="color:var(--soft);margin-bottom:11px">Resolva: \\(2^x = 32\\)</p>
+    <div class="ex-steps">
+      <div class="ex-step"><span>\\(2^x = 2^5\\)</span><span class="note">(escreva 32 como potência de 2)</span></div>
+      <div class="ex-step"><span class="arr">→</span><span>\\(x = 5\\)</span><span class="ok">✓</span></div>
+    </div>
+  </div>
+</div>
+<div class="divider"></div>
+<div class="teoria-section">
+  <div class="eyebrow">Logaritmos</div>
+  <h2 class="s-title">Definição e relação com exponencial</h2>
+  <div class="fbox">\\[ \\log_a b = x \\;\\Longleftrightarrow\\; a^x = b \\quad (a > 0,\\; a \\neq 1,\\; b > 0) \\]</div>
+  <p class="s-text">O logaritmo responde à pergunta: <em>"a que potência devo elevar a base \\(a\\) para obter \\(b\\)?"</em></p>
+  <div class="ex-box">
+    <div class="ex-label">✦ Exemplos</div>
+    <div class="ex-steps">
+      <div class="ex-step"><span>\\(\\log_2 8 = 3\\)</span><span class="note">pois \\(2^3 = 8\\)</span></div>
+      <div class="ex-step"><span>\\(\\log_{10} 1000 = 3\\)</span><span class="note">pois \\(10^3 = 1000\\)</span></div>
+      <div class="ex-step"><span>\\(\\log_5 1 = 0\\)</span><span class="note">pois \\(5^0 = 1\\) (sempre)</span></div>
+    </div>
+  </div>
+</div>
+<div class="divider"></div>
+<div class="teoria-section">
+  <div class="eyebrow">Propriedades</div>
+  <h2 class="s-title">Leis dos logaritmos</h2>
+  <div class="fbox">
+    \\[ \\log_a(M \\cdot N) = \\log_a M + \\log_a N \\]
+    \\[ \\log_a\\!\\left(\\frac{M}{N}\\right) = \\log_a M - \\log_a N \\]
+    \\[ \\log_a(M^k) = k \\cdot \\log_a M \\]
+  </div>
+  <div class="ex-box">
+    <div class="ex-label">✦ Mudança de base</div>
+    <div class="ex-steps">
+      <div class="ex-step"><span>\\(\\log_a b = \\dfrac{\\log_c b}{\\log_c a}\\)</span><span class="note">(c qualquer base válida)</span></div>
+      <div class="ex-step"><span>Ex: \\(\\log_3 9 = \\dfrac{\\log 9}{\\log 3} = \\dfrac{2\\log 3}{\\log 3} = 2\\)</span><span class="ok">✓</span></div>
+    </div>
+  </div>
+  <div class="tip-box">
+    <span class="tip-icon">💡</span>
+    <p class="tip-text"><strong>Logaritmo decimal</strong> (base 10): escreve-se simplesmente <em>log x</em>. <strong>Logaritmo natural</strong> (base e ≈ 2,718): escreve-se <em>ln x</em>. Ambos são amplamente usados em finanças, física e biologia.</p>
+  </div>
+</div>`,
+ quiz:[
+  {q:"Resolva: 2ˣ = 32",
+   opts:["x = 4","x = 5","x = 6","x = 16"],ans:1,
+   exp:"2⁵ = 32, portanto x = 5 ✓"},
+  {q:"log₂(8) é igual a:",
+   opts:["4","2","3","6"],ans:2,
+   exp:"2³ = 8, portanto log₂(8) = 3 ✓"},
+  {q:"A propriedade log(a · b) é equivalente a:",
+   opts:["log(a) · log(b)","log(a) + log(b)","log(a) − log(b)","log(a)^log(b)"],ans:1,
+   exp:"Propriedade do produto: log(a·b) = log(a) + log(b) ✓"},
+  {q:"Se log₁₀(x) = 2, então x é:",
+   opts:["20","100","10","1000"],ans:1,
+   exp:"log₁₀(x) = 2 → x = 10² = 100 ✓"}
+]}
+]; // fim TRAILS
+
+// ══════════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════════
+let current = 0;
+let activeTab = 'teoria';
+const answers = {};   // {trailId: {qIndex: true/false}}
+const completed = {}; // {trailId: bool}
+
+function loadState(){
+  try{
+    const s=JSON.parse(localStorage.getItem('algebralab')||'{}');
+    Object.assign(answers,s.answers||{});
+    Object.assign(completed,s.completed||{});
+  }catch(e){}
+}
+function saveState(){
+  localStorage.setItem('algebralab',JSON.stringify({answers,completed}));
+}
+loadState();
+
+// ══════════════════════════════════════════════════════════════
+//  RENDER FUNCTIONS
+// ══════════════════════════════════════════════════════════════
+function setTrailCSS(color){
+  document.documentElement.style.setProperty('--tc',color);
+}
+
+function renderNav(){
+  const nav=document.getElementById('trail-nav');
+  const done=TRAILS.filter(t=>completed[t.id]).length;
+  nav.innerHTML=TRAILS.map((t,i)=>{
+    const color=COLORS[i];
+    const isDone=!!completed[t.id];
+    return `
+    <div class="trail-item${current===i?' active':''}"
+         style="--item-color:${color}"
+         onclick="selectTrail(${i})">
+      <div class="trail-num" style="
+        background:color-mix(in srgb,${color} 15%,transparent);
+        border:1px solid color-mix(in srgb,${color} 30%,transparent);
+        color:${color}">0${t.id}</div>
+      <div class="trail-info">
+        <div class="trail-name">${t.title}</div>
+      </div>
+      <div class="trail-check${isDone?' done':''}">
+        ${isDone?'✓':''}
+      </div>
+    </div>`;
+  }).join('');
+
+  const pct=Math.round(done/TRAILS.length*100);
+  document.getElementById('prog-bar').style.width=pct+'%';
+  document.getElementById('prog-text').textContent=
+    `${done} de ${TRAILS.length} trilhas concluídas`;
+}
+
+function renderTrail(){
+  const t=TRAILS[current];
+  const color=COLORS[current];
+  setTrailCSS(color);
+
+  const area=document.getElementById('trail-area');
+  area.innerHTML=`
+    <div class="trail-header">
+      <div class="wm">${t.symbol}</div>
+      <div class="trail-badge">Trilha 0${t.id}</div>
+      <h1 class="trail-title">${t.title}</h1>
+      <p class="trail-desc">${t.desc}</p>
+    </div>
+    <div class="trail-tabs">
+      <button class="tab-btn${activeTab==='teoria'?' active':''}"
+              onclick="switchTab('teoria')">
+        📖 Teoria
+      </button>
+      <button class="tab-btn${activeTab==='pratica'?' active':''}"
+              onclick="switchTab('pratica')">
+        ✏️ Prática
+      </button>
+    </div>
+    <div id="tab-content"></div>
+  `;
+
+  renderTabContent();
+}
+
+function renderTabContent(){
+  const t=TRAILS[current];
+  const el=document.getElementById('tab-content');
+
+  if(activeTab==='teoria'){
+    el.innerHTML=`<div class="content-area">${t.teoria}</div>`;
+    // render math
+    renderMathInElement(el,{
+      delimiters:[
+        {left:'\\[',right:'\\]',display:true},
+        {left:'\\(',right:'\\)',display:false}
+      ],
+      throwOnError:false
+    });
+  } else {
+    el.innerHTML=buildQuiz(t);
+    // restore answered state
+    const prev=answers[t.id]||{};
+    Object.entries(prev).forEach(([qi,correct])=>{
+      revealAnswer(parseInt(qi),correct,t.quiz[parseInt(qi)].ans,true);
+    });
+    checkQuizComplete(t);
+  }
+}
+
+function buildQuiz(t){
+  const qs=t.quiz.map((q,i)=>{
+    const letters=['A','B','C','D'];
+    const opts=q.opts.map((o,j)=>`
+      <button class="opt-btn" id="opt-${i}-${j}" onclick="answer(${i},${j})">
+        <span class="opt-letter">${letters[j]}</span>
+        <span class="opt-text">${o}</span>
+      </button>`).join('');
+    return `
+    <div class="q-card" id="qcard-${i}">
+      <div class="q-num">Questão ${i+1} de ${t.quiz.length}</div>
+      <p class="q-text">${q.q}</p>
+      <div class="opts">${opts}</div>
+      <div class="fb" id="fb-${i}"></div>
+    </div>`;
+  }).join('');
+
+  return `
+  <div class="quiz-area">
+    <div class="quiz-hdr">
+      <h2 class="quiz-title">Prática — ${t.title}</h2>
+      <p class="quiz-sub">Selecione a alternativa correta em cada questão.</p>
+    </div>
+    ${qs}
+    <div id="score-area"></div>
+  </div>`;
+}
+
+function answer(qi,chosen){
+  const t=TRAILS[current];
+  const q=t.quiz[qi];
+  const correct=chosen===q.ans;
+
+  // persist
+  if(!answers[t.id]) answers[t.id]={};
+  if(answers[t.id][qi]!==undefined) return; // already answered
+  answers[t.id][qi]=correct;
+  saveState();
+
+  revealAnswer(qi,correct,q.ans,false,chosen,q.exp);
+  checkQuizComplete(t);
+}
+
+function revealAnswer(qi,correct,correctIdx,restore,chosen,exp){
+  const t=TRAILS[current];
+  const q=t.quiz[qi];
+  const letters=['A','B','C','D'];
+
+  // disable all buttons
+  q.opts.forEach((_,j)=>{
+    const btn=document.getElementById(`opt-${qi}-${j}`);
+    if(!btn) return;
+    btn.disabled=true;
+    if(j===correctIdx) btn.classList.add('correct');
+    else if(!restore && j===chosen && !correct) btn.classList.add('wrong');
+  });
+
+  // show feedback
+  const fb=document.getElementById(`fb-${qi}`);
+  if(fb){
+    fb.className=`fb show ${correct?'correct':'wrong'}`;
+    fb.textContent=correct
+      ? `✓ Correto! ${exp||''}`
+      : `✗ Incorreto. ${exp||''}`;
+  }
+}
+
+function checkQuizComplete(t){
+  const prev=answers[t.id]||{};
+  const total=t.quiz.length;
+  const answered=Object.keys(prev).length;
+  if(answered<total) return;
+
+  const score=Object.values(prev).filter(Boolean).length;
+  const pct=Math.round(score/total*100);
+  const emoji= pct===100?'🎉':pct>=75?'👍':pct>=50?'😊':'💪';
+
+  if(!completed[t.id] && score===total){
+    completed[t.id]=true;
+    saveState();
+    renderNav();
+  }
+
+  const sa=document.getElementById('score-area');
+  if(sa && !sa.querySelector('.score-card')){
+    sa.innerHTML=`
+    <div class="score-card">
+      <div class="score-emoji">${emoji}</div>
+      <div class="score-num">${score}/${total}</div>
+      <div class="score-lbl">${pct}% de acertos nesta trilha</div>
+      <button class="retry-btn" onclick="resetQuiz()">Tentar novamente</button>
+    </div>`;
+  }
+}
+
+function resetQuiz(){
+  const t=TRAILS[current];
+  delete answers[t.id];
+  if(completed[t.id]){ delete completed[t.id]; }
+  saveState();
+  renderNav();
+  renderTabContent();
+}
+
+// ══════════════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════════════
+function selectTrail(i){
+  current=i;
+  activeTab='teoria';
+  renderNav();
+  renderTrail();
+  closeSidebar();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function switchTab(tab){
+  activeTab=tab;
+  // update tab buttons
+  document.querySelectorAll('.tab-btn').forEach(b=>{
+    b.classList.toggle('active',
+      (tab==='teoria'&&b.textContent.includes('Teoria'))||
+      (tab==='pratica'&&b.textContent.includes('Prática')));
+  });
+  renderTabContent();
+}
+
+// ══════════════════════════════════════════════════════════════
+//  SIDEBAR MOBILE
+// ══════════════════════════════════════════════════════════════
+function toggleSidebar(){
+  const s=document.getElementById('sidebar');
+  const o=document.getElementById('overlay');
+  s.classList.toggle('open');
+  o.classList.toggle('show');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ══════════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════════
+renderNav();
+renderTrail();
+</script>
+</body>
+</html>

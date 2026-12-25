@@ -1,0 +1,9 @@
+exclude:
+  - node_modules
+  - tests
+  - docs
+  - README.md
+  - package.json
+  - package-lock.json
+  - eslint.config.js
+  - playwright.config.js

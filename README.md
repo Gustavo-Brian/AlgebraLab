@@ -4,9 +4,13 @@
 
 AlgebraLab helps Portuguese-speaking students practise algebra at their own pace. Each of eight lessons pairs worked examples with four multiple-choice questions. A student can close the page, return to the same question and see both their choice and the explanation.
 
-This HTML, CSS and JavaScript project grew from a single page. Gustavo Brian maintains the lessons, progress logic and interface in this repository. GitHub Pages serves the static files directly.
+GitHub Pages serves the HTML, CSS and JavaScript files directly.
 
 [![AlgebraLab showing the first lesson, a linear equation and the table of possible solutions](docs/theory.png)](https://gustavo-brian.github.io/AlgebraLab/)
+
+## Project Background
+
+Gustavo Brian first uploaded these algebra lessons and exercises as a single HTML page in June 2026. For the December 2026 portfolio revision, he separated the lesson content from the practice logic, improved keyboard navigation and added tests to check that students could resume a question after reloading the page.
 
 ## Try a lesson
 
